@@ -1,4 +1,4 @@
-# DLR: a decidable generation system for finite structured sets
+# Constructibility and minimum derivation length in DLR networks
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24964382.svg)](https://doi.org/10.5281/zenodo.24964382)
 
@@ -51,8 +51,8 @@ Two structural remarks are proved along the way:
 ## Repository structure
 
 ```
-paper/DLR.md            the four results, with proofs
-paper/main.tex          the typeset preprint (8 pp.), same content
+paper/DLR.md            reader's edition with proof outlines
+paper/main.tex          full typeset preprint source
 check/                  executable reference implementation (Python 3.11+, no dependencies)
   dlr.py                networks, subnetworks, cl, rank, the five operations, decision procedure
   isocanon.py           canonical form for isomorphism (colour refinement + individualisation)
@@ -99,7 +99,7 @@ resolves to the latest version). PDF: [`paper/main.pdf`](paper/main.pdf); source
 ```
 @misc{DLR2026,
   author       = {Chen, Tingxuan},
-  title        = {{DLR}: a decidable generation system for finite structured sets},
+  title        = {Constructibility and minimum derivation length in {DLR} networks},
   year         = {2026},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.24964382},
