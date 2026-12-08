@@ -42,7 +42,9 @@ hence the endpoint of a derivation depends only on the operation instances appli
 trimming argument bounds the length of a derivation by a function of the target structure alone,
 so the minimal construction cost is computable. (iv) Without the counting conventions the cost has
 a closed form, namely the number of elements; the conventions therefore measure repetition, not
-difficulty. Along the way we show that the class of constructible networks is \emph{not} the class
+difficulty. A code-length variant is isolated, in which a run of $m$ repetitions is charged
+$\lceil\log_2 m\rceil$ instead of nothing; under it a successor chain of length $n$ costs
+$3+\lceil\log_2(n-1)\rceil$ instead of $3$. Along the way we show that the class of constructible networks is \emph{not} the class
 of hereditarily finite sets, since extensionality fails, so the characterization cannot be derived
 from Mostowski's collapsing lemma.
 \end{abstract}
@@ -232,6 +234,47 @@ $n\ge 2$.
 \begin{remark}
 So the conventions do not measure difficulty; they measure \emph{repetition}. The step count is a
 compression rate, not a complexity.
+\end{remark}
+
+\subsection{A code-length variant of the cost}
+
+Convention 2 charges nothing for a repetition. That is defensible as a phenomenology of rules ---
+repeating a rule does not introduce a new rule --- but it cannot be a code length: to describe
+``repeat this block $m$ times'' one needs $\lceil\log_2 m\rceil$ bits, not zero. Replacing the
+charge by that amount gives a second, sharper measure.
+
+\begin{proposition}[Code-length variant]\label{prop:log}
+Replace Convention 2 by: a maximal run of $m$ adjacent blocks with the same $c$ and chained
+outputs costs $2+\lceil\log_2 m\rceil$. Then for every structure $X$,
+\[
+  |X|_{\log} \;=\; |X| \;+\; \sum_{\text{runs}} \Bigl\lceil \log_2 m \Bigr\rceil ,
+\]
+the sum being over the maximal runs of Convention 2. In particular a successor chain of length $n$
+costs $3+\lceil\log_2(n-1)\rceil$, whereas it costs $3$ under the original convention.
+\end{proposition}
+
+\begin{proof}
+Immediate from the two definitions: the original run costs $2$, the variant costs
+$2+\lceil\log_2 m\rceil$, and every other operation is charged identically. For the chain, the
+closed form of Theorem~\ref{thm:cost} is $2n-1$, the savings of Convention 2 are $2(n-2)$, and the
+variant adds $\lceil\log_2(n-1)\rceil$.
+\end{proof}
+
+\begin{remark}
+The two measures answer different questions. $|X|$ counts \emph{how many distinct patterns} a
+construction uses, and is therefore blind to how often a pattern is repeated: every chain has cost
+$3$. $|X|_{\log}$ counts \emph{how long the repetition is}, and is unbounded along the chains. Only
+the second is a description length in the sense of minimum description length; the first is the
+special case in which the codebook between describer and reader is so rich that repetitions are
+free.
+\end{remark}
+
+\begin{remark}
+$|X|_{\log}$ is the right \emph{form} of a code length, not yet a prefix code. A Kraft inequality
+requires the set of minimal derivations to be prefix-free, which fails in general; making it hold
+requires a self-delimiting encoding of each derivation. We state the variant because it isolates
+exactly what the two conventions buy, and because it shows that the conventions are a codebook
+choice rather than a property of the structures.
 \end{remark}
 
 \section{Relation to the literature}
