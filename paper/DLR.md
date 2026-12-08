@@ -4,7 +4,9 @@ Four results on the three-operation system of *Concept and Existence*, Appendix 
 
 The system is called **DLR** after its three operations: **D**istinction (differentiate),
 **L**inking (link), **R**ecursion (recurse). In the notation of the book they are written
-`D`, `L`, `R`.
+`D`, `L`, `R`. The names come from the author's earlier papers — *The Generators of Knowledge:
+Differentiate, Link and Recurse*; *The DLR Graph-Rewriting System*; *The DLR Model: Formal Logic
+of a Generative Knowledge Universe* — and are kept here for continuity.
 
 ---
 

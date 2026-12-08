@@ -15,7 +15,7 @@ A *network* is a finite structure `N = (V, E_D, E_L, end, ι)`: `V` terms; `E_D`
 between the same pair allowed); `ι` assigns to each term a finite set of *subnetworks* (its
 internals). Three operations generate networks from the empty one:
 
-- **D** (distinguish, from *Distinction*): add two fresh terms with no internals, plus one difference edge between them;
+- **D** (differentiate, from *Distinction*): add two fresh terms with no internals, plus one difference edge between them;
 - **L** (link): add one link edge between any two existing terms (possibly the same one);
 - **R** (recurse, from *Recursion*): given a subnetwork `S` with at least one edge, either create a fresh term `t`
   with `ι(t) = {S}` (R⁺), or add `S` to `ι(t)` for an existing `t` with `ι(t) ≠ ∅`,
@@ -30,7 +30,7 @@ contain its own output.
 | # | Statement | Status |
 |---|---|---|
 | **R1** | A finite network is constructible **iff** (a) every term with empty `ι` is the endpoint of exactly one difference edge and every term with non-empty `ι` of none, (b) every internal subnetwork has at least one edge, (c) the relation `◁` is acyclic. Hence constructibility is decidable in linear time. | proof + exhaustive check |
-| **R2** | Any two applicable operations commute up to isomorphism, with two exceptions: the first distinguish (usable once) and two recurse steps that block each other. The blocking condition is symmetric: applying `(S,t)` blocks `(S′,t′)` iff `t ∈ cl(S′)` and `t′ ∈ cl(S)`. Hence the endpoint of a derivation depends only on which operation instances were applied. | proof + exhaustive check |
+| **R2** | Any two applicable operations commute up to isomorphism, with two exceptions: the first differentiation `D₁` (usable once) and two recurse steps that block each other. The blocking condition is symmetric: applying `(S,t)` blocks `(S′,t′)` iff `t ∈ cl(S′)` and `t′ ∈ cl(S)`. Hence the endpoint of a derivation depends only on which operation instances were applied. | proof + exhaustive check |
 | **R3** | If a structure `X` embeds in `result(π)`, then there is `π′` with `X ↪ result(π′)`, `cost(π′) ≤ cost(π)` and `len(π′) ≤ |V_X| + |E_X| + 2·cost(π)`. Hence the minimal cost `|X|` is computable, and the search in the decision procedure terminates. | proof + exhaustive check |
 | **R4** | Without the two counting conventions, `|X| = |E_D| + |E_L| + Σ_x |ι(x)|` — a closed form. With the conventions, `|X|` equals that number minus the savings from repeated D-steps on one axis and from repeated link-then-recurse blocks; in particular every successor chain costs 3 regardless of length. | proof + exhaustive check |
 

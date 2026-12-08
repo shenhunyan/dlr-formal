@@ -58,12 +58,12 @@ def Acyclic (N : Net Name) : Prop := ∀ x, x ∉ cl N {x}
 
 /-- One step of the system. -/
 inductive Step (N : Net Name) : Net Name → Prop where
-  | distinguish₁ (h : N.V = ∅) (a a' d : Name) :
+  | differentiate₁ (h : N.V = ∅) (a a' d : Name) :
       a ∉ N.V → a' ∉ N.V → a ≠ a' → d ∉ N.ED → d ∉ N.EL →
       Step N { N with V := insert a (insert a' N.V), ED := insert d N.ED,
                      endD := Function.update (Function.update N.endD d {a, a'}) a (N.endD a),
                      iota := sorry }
-  | distinguish (x : Name) (hx : x ∈ N.V) (b b' d : Name) : sorry
+  | differentiate (x : Name) (hx : x ∈ N.V) (b b' d : Name) : sorry
   | link (a b l : Name) (ha : a ∈ N.V) (hb : b ∈ N.V) : sorry
   | recurseNew (S : Sub Name) (hS : S.edges.Nonempty) (t : Name) : sorry
   | recurseReuse (S : Sub Name) (t : Name) (hS : S.edges.Nonempty)
