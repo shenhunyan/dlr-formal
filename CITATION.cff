@@ -4,23 +4,25 @@ title: "A decidable generation system for finite structured sets"
 abstract: >-
   Four results on DLR (Distinction-Linking-Recursion), a three-operation generation system on
   finite networks: a characterization of the constructible networks with a linear decision
-  procedure, a commutation theorem for the operations, a trimming lemma making the minimal
-  construction cost computable, and a closed form for that cost. The class is not the class of
-  hereditarily finite sets, since extensionality fails.
+  procedure, a commutation theorem for the operations, a construction giving a witness of minimal
+  length, and a closed form for the cost without counting conventions, valid for every embeddable
+  structure. The class is not the class of hereditarily finite sets, since extensionality already
+  fails at the first distinction.
 authors:
   - family-names: "Chen"
     given-names: "Tingxuan"
     orcid: "https://orcid.org/0009-0003-7012-6303"
 date-released: 2026-12-08
-version: "0.3.0"
-doi: "10.5281/zenodo.24964382"
+version: "0.4.0"
+doi: "10.5281/zenodo.24966175"
 license: MIT
 repository-code: "https://github.com/shenhunyan/dlr-formal"
 keywords:
   - graph rewriting
   - decidability
+  - monotone rewriting
   - well-founded sets
   - hereditarily finite sets
-  - formal ontology
-  - distinction
   - structured sets
+  - formal ontology
+  - description length
