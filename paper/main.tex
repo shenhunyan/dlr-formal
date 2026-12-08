@@ -1,12 +1,22 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.4cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{tikz}
+\usetikzlibrary{fit,arrows.meta,decorations.markings}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\cl}{\operatorname{cl}}
 \newcommand{\len}{\operatorname{len}}
 \newcommand{\cost}{\operatorname{cost}}
+\tikzset{
+  term/.style={circle,fill=black,inner sep=0pt,minimum size=4pt},
+  host/.style={circle,draw=black,fill=white,inner sep=0pt,minimum size=11pt},
+  dEdge/.style={double,double distance=1.5pt,thick},
+  lEdge/.style={thin},
+  sub/.style={draw,dashed,rounded corners=1.5pt,inner sep=4.6pt},
+  tag/.style={font=\scriptsize}
+}
 \title{Constructibility and minimum derivation length in DLR networks}
 \author{Chen Tingxuan\thanks{ORCID: \href{https://orcid.org/0009-0003-7012-6303}{0009-0003-7012-6303}.}}
 \date{December 8, 2026}
@@ -30,6 +40,42 @@ DLR has three kinds of operation, implemented by five rules. New terms and edges
 \item[$R^+(S)$.] Given a subnetwork $S$ containing an edge, create a term $t$ with $\iota(t)=\{S\}$.
 \item[$R^0(S,t)$.] Given a subnetwork $S$ containing an edge and an existing term $t$ with $\iota(t)\ne\varnothing$, add $S$ to $\iota(t)$ provided $S\notin\iota(t)$ and $t\notin\cl(S)$. The first condition excludes unchanged steps; the second prevents cycles.
 \end{description}
+The figures keep one set of conventions. A difference edge is drawn double and a link edge single; a dashed box is a subnetwork; a filled term has no internal and an open term has at least one; an arrow from a box to a term is a rule application, and an arrow from a term to a box records that the box is one of that term's internals.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.12,every node/.style={transform shape}]
+\begin{scope}
+  \node[term] (a1) at (0,0) {};
+  \node[term] (a2) at (1.3,0) {};
+  \draw[dEdge] (a1)--(a2);
+  \node[tag,above=2pt] at (0.65,0.15) {distinction};
+  \node[tag,below=2pt] at (0.65,-0.15) {$D_1,\;D(x)$};
+\end{scope}
+\begin{scope}[xshift=3.9cm]
+  \node[term] (b1) at (0,0) {};
+  \node[term] (b2) at (1.3,0) {};
+  \draw[lEdge] (b1)--(b2);
+  \node[tag,above=2pt] at (0.65,0.15) {linking};
+  \node[tag,below=2pt] at (0.65,-0.15) {$L(a,b)$};
+\end{scope}
+\begin{scope}[xshift=7.6cm]
+  \node[term] (c1) at (0,0) {};
+  \node[term] (c2) at (1.3,0) {};
+  \coordinate (ap) at (0.65,0.36);
+  \draw[dEdge] (c1)--(c2);
+  \draw[lEdge] (c1) to[bend left=38] (c2);
+  \node[sub,fit=(c1)(c2)(ap),inner sep=4pt] (S) {};
+  \node[host] (t) at (3.5,0) {};
+  \draw[-{Stealth[length=3.2pt]}] (S.east) -- (t.west);
+  \node[tag,above=3pt] at (1.75,0.82) {recursion};
+  \node[tag,below=3pt] at (1.75,-0.62) {$R^+(S),\;R^0(S,t)$};
+\end{scope}
+\end{tikzpicture}
+\caption{The three operations, in the conventions of Section~1. Recursion folds an edge-bearing subnetwork into a term, either a fresh one ($R^+$) or an existing one that already carries an internal ($R^0$); the arrow marks the rule application, and the new term is drawn open because it now carries an internal.}
+\label{fig:ops}
+\end{figure}
+
 A derivation $\pi$ starts from the empty network and applies a finite sequence of legal rules. Its endpoint is $N_\pi$ and its raw length is $\len(\pi)$. A network is \emph{constructible} if it is isomorphic to some endpoint; the empty derivation is allowed.
 
 An embedding $f:X\hookrightarrow N$ is injective on terms and on edges, preserves edge kinds and endpoints, and satisfies $f(S)\in\iota_N(f(x))$ whenever $S\in\iota_X(x)$. The image subnetwork must itself be an internal of the image term, not merely be contained in one. The converse is not required: the image term may carry additional internals. We call $X$ \emph{embeddable} if it embeds into a constructible network, and write $|X|_0=\min\{\len(\pi):X\hookrightarrow N_\pi\}$ for its minimum raw length.
@@ -65,7 +111,42 @@ Let $X$ be embeddable; let $k$ count its terms without internals and $I_X=\sum_{
 \begin{proof}
 Write $d=|E_D(X)|$. By embedding into a constructible host, the difference edges of $X$ form a matching among its terms without internals, its internals contain edges, and its membership relation is acyclic. Pair the $k-2d$ unmatched terms among themselves. If one term remains, add a single fresh partner with no internals. Add a difference edge for each new pair, changing no internal. The resulting $\widehat X$ satisfies Theorem~\ref{char}, and inclusion embeds $X$ into it. Its matching has $d+\lceil(k-2d)/2\rceil=\lceil k/2\rceil$ edges. The construction in that theorem uses one distinction per matched pair, one linking step per link edge, and one recursion per internal entry. This gives the stated length, including zero for the empty target.
 \end{proof}
-The construction chooses a host rather than trimming a given derivation. Keeping only operations that produce objects in a fixed image need not work: it can retain the recursion that created an image term while discarding the edge folded by that recursion.
+The construction chooses a host rather than trimming a given derivation, and it has to. Deleting from a derivation every step whose output is not needed need not leave a legal sequence, as Figure~\ref{fig:trim} shows. In the successor chain of that figure, let $X$ consist of $p_3$, $p_4$ and $c$, with the link joining $p_3$ to $c$, and with that subnetwork as the sole internal of $p_4$. Trimming keeps the recursion that produced $p_3$, but that recursion folded the link joining $p_2$ to $c$, which is not in $X$; deleting the link leaves the recursion with nothing to fold. The theorem still holds for this $X$, because $X$ also embeds into the shallow end of the same chain, where the recursion that produces the copy of $p_3$ folds a link that $X$ does contain. A proof by deletion would have to search over embeddings; the construction above fixes one in advance.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{scope}
+  \node[term] (c) at (0,0) {};
+  \node[tag,anchor=east] at (-0.16,0) {$c$};
+  \node[term] (p1) at (2.7,0) {};
+  \node[tag,anchor=west] at (2.86,0) {$p_1$};
+  \node[host] (p2) at (2.7,-1.15) {};
+  \node[tag,anchor=west] at (2.86,-1.15) {$p_2$};
+  \node[host] (p3) at (2.7,-2.3) {};
+  \node[tag,anchor=west] at (2.86,-2.3) {$p_3$};
+  \node[host] (p4) at (2.7,-3.45) {};
+  \node[tag,anchor=west] at (2.86,-3.45) {$p_4$};
+  \draw[dEdge] (c)--(p1);
+  \draw[lEdge] (c) to[bend right=32] (p1);
+  \draw[dotted,line width=0.7pt] (c)--(p2);
+  \draw[lEdge] (c)--(p3);
+  \node[tag] at (1.35,-3.95) {(a)};
+\end{scope}
+\begin{scope}[xshift=5.0cm,yshift=-1.2cm,scale=1.15]
+  \node[term] (d) at (0,0) {};
+  \node[host] (e) at (2.1,0) {};
+  \draw[lEdge] (d)--(e);
+  \node[sub,fit=(d)(e),inner sep=5pt] (T) {};
+  \node[host] (f) at (1.05,-1.55) {};
+  \draw[-{Stealth[length=2.8pt]},thin] (f.north) -- (T.south);
+  \node[tag,anchor=west,inner sep=2pt] at (1.2,-1.0) {$\iota(p_4)$};
+  \node[tag] at (1.05,-2.15) {(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{Why trimming fails. (a) A successor chain: $D_1$ creates $c$ and $p_1$, and each block links a term to $c$ and then folds the resulting two-term subnetwork into the next term. The link drawn dotted is the one folded by the recursion that produced $p_3$. (b) The target $X$: the last two terms together with $c$, the link joining $p_3$ to $c$, and that subnetwork as the sole internal of $p_4$, recorded by the arrow from $p_4$ to the box. The recursion of (a) cannot be kept without the link it folded, and that link is not in $X$.}
+\label{fig:trim}
+\end{figure}
 
 \section{R4: minimum raw length}
 \begin{theorem}
