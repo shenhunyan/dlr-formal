@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "A decidable generation system for finite structured sets"
+abstract: >-
+  Four results on DLR (Distinction-Linking-Recursion), a three-operation generation system on
+  finite networks: a characterization of the constructible networks with a linear decision
+  procedure, a commutation theorem for the operations, a trimming lemma making the minimal
+  construction cost computable, and a closed form for that cost. The class is not the class of
+  hereditarily finite sets, since extensionality fails.
+authors:
+  - name: "Shen Hunyan"
+date-released: 2026-12-08
+version: "0.1"
+license: MIT
+repository-code: "https://github.com/shenhunyan/dlr-formal"
+keywords:
+  - graph rewriting
+  - decidability
+  - well-founded sets
+  - hereditarily finite sets
+  - formal ontology
+  - distinction
+  - structured sets
