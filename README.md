@@ -33,7 +33,7 @@ contain its own output.
 |---|---|---|
 | **R1** | A finite network is constructible **iff** (a) every term with empty `ι` is the endpoint of exactly one difference edge and every term with non-empty `ι` of none, (b) every internal subnetwork has at least one edge, (c) the relation `◁` is acyclic. Hence constructibility is decidable in linear time. | proof + exhaustive check |
 | **R2** | Any two applicable operations commute up to isomorphism, with two exceptions: the first differentiation `D₁` (usable once) and two recurse steps that block each other. The blocking condition is symmetric: applying `(S,t)` blocks `(S′,t′)` iff `t ∈ cl(S′)` and `t′ ∈ cl(S)`. Hence the endpoint of a derivation depends only on which operation instances were applied. | proof + exhaustive check |
-| **R3** | If a structure `X` embeds in `result(π)`, then there is `π′` with `X ↪ result(π′)`, `cost(π′) ≤ cost(π)` and `len(π′) ≤ |V_X| + |E_X| + 2·cost(π)`. Hence the minimal cost `|X|` is computable, and the search in the decision procedure terminates. | proof + exhaustive check |
+| **R3** | If a structure `X` embeds in `result(π)`, then there is `π′` with `X ↪ result(π′)`, `cost(π′) ≤ cost(π)` and `len(π′) ≤ 2|V_X| + |E_X| + Σ_x |ι_X(x)| + 1`. Hence the minimal cost `|X|` is computable, and the search in the decision procedure terminates. | proof + exhaustive check |
 | **R4** | Without the two counting conventions, `|X| = |E_D| + |E_L| + Σ_x |ι(x)|` — a closed form. With the conventions, `|X|` equals that number minus the savings from repeated D-steps on one axis and from repeated link-then-recurse blocks; in particular every successor chain costs 3 regardless of length. | proof + exhaustive check |
 
 Two structural remarks are proved along the way:
@@ -51,6 +51,7 @@ Two structural remarks are proved along the way:
 
 ```
 paper/DLR.md            the four results, with proofs
+paper/main.tex          the typeset preprint (6 pp.), same content
 check/                  executable reference implementation (Python 3.11+, no dependencies)
   dlr.py                networks, subnetworks, cl, rank, the five operations, decision procedure
   isocanon.py           canonical form for isomorphism (colour refinement + individualisation)
@@ -81,7 +82,8 @@ nothing outside them is claimed.
   appendix: a generation system, four theorems about it, and a machine check.
 - It is **not** a new characterization of hereditarily finite sets. R1 is a variant of the
   Mostowski–Aczel correspondence with an extra pairing constraint and subgraph-valued internals;
-  see `paper/DLR.md` §6 for the precise relation to the literature.
+  see `paper/DLR.md` §6 for the relation to the literature and §7 for where the result sits
+  (monotone rewriting, hyperedge replacement, general graph rewriting, the Gödel/Turing boundary).
 - The Lean layer is **not** compiled. Do not cite it as verified.
 
 ## Preprint

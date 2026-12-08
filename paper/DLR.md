@@ -138,7 +138,7 @@ surviving `R` a term of `T` or one of the at most `Σ|ι_X|` kept internals; and
 the function above; the search terminates.
 
 *Remark.* The constant is not optimised; the machine check verified the weaker bound
-`|V_X| + |E_X| + 2·cost(π)` on 23,155 instances.
+the weaker bound `|V_X| + |E_X| + 2·cost(π)` on 23,155 instances.
 
 ---
 

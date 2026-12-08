@@ -46,8 +46,18 @@ difficulty. A code-length variant is isolated, in which a run of $m$ repetitions
 $\lceil\log_2 m\rceil$ instead of nothing; under it a successor chain of length $n$ costs
 $3+\lceil\log_2(n-1)\rceil$ instead of $3$. Along the way we show that the class of constructible networks is \emph{not} the class
 of hereditarily finite sets, since extensionality fails, so the characterization cannot be derived
-from Mostowski's collapsing lemma.
+from Mostowski's collapsing lemma. Since constructibility is decidable, the system yields no
+limitative theorem; Section~\ref{sec:sit} locates it among monotone rewriting, hyperedge replacement
+and general graph rewriting, and states what the decidability costs.
 \end{abstract}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} graph rewriting; decidability; monotone rewriting; well-founded sets;
+hereditarily finite sets; structured sets; formal ontology; distinction
+
+\noindent\textbf{MSC 2020:} 68Q42 (primary); 03E70, 68Q25 (secondary)
+
+\noindent\textbf{ACM CCS:} F.4.2; F.1.1; I.2.4
 
 \section{The system}
 
@@ -72,7 +82,8 @@ network. $\rank$ is the rank function of $\triangleleft$ when it is acyclic.
 The five operations are partial functions; all of them only add.
 
 \begin{center}
-\begin{tabular}{@{}lll@{}}
+\small
+\begin{tabular}{@{}lp{0.24\textwidth}p{0.48\textwidth}@{}}
 \toprule
 operation & precondition & effect \\
 \midrule
@@ -277,7 +288,7 @@ exactly what the two conventions buy, and because it shows that the conventions 
 choice rather than a property of the structures.
 \end{remark}
 
-\section{Relation to the literature}
+\section{Relation to the literature}\label{sec:lit}
 
 \textbf{Mostowski's collapsing lemma and Aczel's accessible pointed graphs.} A well-founded
 extensional graph corresponds to a unique (hereditarily finite) set. Theorem~\ref{thm:char} has the
@@ -301,6 +312,60 @@ decision procedure collapses to three local checks.
 constructible, but the characterization of Theorem~\ref{thm:char} then fails in both directions:
 acyclicity is no longer necessary, and (a)+(b) is no longer sufficient, since a term whose only
 internal contains itself cannot be created by $R^{+}$.
+
+\section{Where the result sits}\label{sec:sit}
+
+Theorem~\ref{thm:char} is a positive result: a class is decidable. A generation system with three
+operations and a derivation relation invites two misreadings, and it is worth blocking them
+explicitly.
+
+\paragraph{Not a limitative theorem.} A limitative result needs a gap between what holds and what is
+obtainable: true but unprovable, enumerable but undecidable. No such gap exists here --- R1 gives
+necessary and sufficient conditions, checked in linear time. The reason is structural. G\"odelian
+self-reference is fatal only when it sits inside a \emph{provability} predicate, and a provability
+predicate is an unbounded search over proofs. \textsf{DLR} has no provability predicate. Its only way
+of expressing self-reference is to recurse a subnetwork that contains the term being folded, and the
+proviso $t\notin\cl(S)$ forbids exactly that. Dropping the proviso (Section~\ref{sec:lit}, last paragraph)
+adds cyclic structures but not undecidability: the operations still only
+add, so derivations remain bounded by their results.
+
+\paragraph{The threshold is deletion, not self-reference.} If no operation decreases the number of
+elements, each step adds at most one term, one edge or one internal, so the length of a derivation is
+bounded by the size of its endpoint and reachability is decided by bounded search. To leave that
+regime one must let a derivation be longer than its result, which means deletion, merging, or
+negation. Add deletion and R1 fails in both directions: networks violating (a) become reachable, and
+the system becomes a general graph rewriting system, whose reachability problem is undecidable by
+reduction from halting. Decidability here is not an accident of the presentation; it is bought by
+three restrictions --- only-add, pairing, well-foundedness --- each of which can be priced
+separately.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.28\textwidth}p{0.36\textwidth}@{}}
+\toprule
+system & membership / reachability & relation to \textsf{DLR} \\
+\midrule
+\textsf{DLR} & linear (R1) & --- \\
+monotone rewriting & decidable, by bounded search & \textsf{DLR} is an instance; the bound is attained \\
+hyperedge replacement & decidable, NP-complete in general & rules far more restricted here \\
+general graph rewriting & undecidable & what one gets by adding deletion \\
+G\"odel / Turing boundary & unprovable / undecidable & strictly outside; unreachable from here \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The price.} A system that only adds has no dynamics. It can generate a structure but cannot
+evolve one, and it cannot express a structure being destroyed. This is the trade against
+rewriting-based models of computation, which buy expressive power with deletion and lose decidability
+in exchange. The trade is clean in both directions and should be stated as such: the interest of
+\textsf{DLR} is not that it computes more, but that within it the question ``can this be built?'' has
+a complete and cheap answer.
+
+\paragraph{What the class is not.} Terms carry no type and edges carry no label, so the class is the
+unlabelled skeleton beneath any annotation layer. A typed ontology adds a sort to each term; a
+semantic representation such as AMR or UD adds a label to each edge. Strip the labels and the
+question ``is this structure constructible?'' becomes decidable, which turns a notion of sayability
+into a decision problem. We do not develop that here; it is the natural next use of R1.
 
 \section{What is machine-checked}
 
