@@ -93,7 +93,7 @@ resolves to the latest version). PDF: [`paper/main.pdf`](paper/main.pdf); source
 
 ```
 @misc{DLR2026,
-  author       = {Shen, Hunyan},
+  author       = {Chen, Tingxuan},
   title        = {{DLR}: a decidable generation system for finite structured sets},
   year         = {2026},
   publisher    = {Zenodo},
