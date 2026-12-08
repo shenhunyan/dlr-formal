@@ -11,6 +11,7 @@ authors:
   - name: "Shen Hunyan"
 date-released: 2026-12-08
 version: "0.1"
+doi: "10.5281/zenodo.24964382"
 license: MIT
 repository-code: "https://github.com/shenhunyan/dlr-formal"
 keywords:

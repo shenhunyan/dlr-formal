@@ -1,5 +1,7 @@
 # DLR: a decidable generation system for finite structured sets
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24964382.svg)](https://doi.org/10.5281/zenodo.24964382)
+
 Four results, machine-checked by exhaustive search, about a three-operation generation system
 on finite networks. The three operations are **D**istinction (differentiate), **L**inking (link)
 and **R**ecursion (recurse); hence the name **DLR**.
@@ -82,14 +84,21 @@ nothing outside them is claimed.
   see `paper/DLR.md` §6 for the precise relation to the literature.
 - The Lean layer is **not** compiled. Do not cite it as verified.
 
+## Preprint
+
+The paper is archived on Zenodo: **DOI [10.5281/zenodo.24964382](https://doi.org/10.5281/zenodo.24964382)** (concept DOI, always
+resolves to the latest version). PDF: [`paper/main.pdf`](paper/main.pdf); source: `paper/main.tex`.
+
 ## Citing
 
 ```
 @misc{DLR2026,
-  author = {Shen, Hunting},
-  title  = {{DLR}: a decidable generation system for finite structured sets},
-  year   = {2026},
-  url    = {https://github.com/shenhunyan/dlr-formal}
+  author       = {Shen, Hunyan},
+  title        = {{DLR}: a decidable generation system for finite structured sets},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24964382},
+  url          = {https://github.com/shenhunyan/dlr-formal}
 }
 ```
 
