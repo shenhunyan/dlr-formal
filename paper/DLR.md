@@ -38,7 +38,7 @@ If a run of `m` blocks costs `2+⌈log₂ m⌉` instead, each derivation's charg
 
 ## 6. Literature and scope
 
-DLR membership need not be extensional: the first pair has two distinct members of the network, each with no members of its own. Mostowski's collapse therefore does not apply directly. Hyperedge-replacement grammars involve different rules and different fixed-grammar and uniform membership problems. R2 identifies the obstruction specific to these attachment rules, rather than a general parallelism theorem.
+DLR membership need not be extensional: the first pair consists of two distinct terms, and neither has any member. Mostowski's collapse therefore does not apply directly. Hyperedge-replacement grammars involve different rules and different fixed-grammar and uniform membership problems. R2 identifies the obstruction specific to these attachment rules, rather than a general parallelism theorem.
 
 Every DLR rule increases the total number of terms, edges and internal entries by at least one. This size bounds derivation length for exact generation. With finite branching up to names, bounded search decides exact generation. Deletion can invalidate this argument without implying undecidability. Dropping the closure guard permits cycles but preserves the size bound; a term whose sole internal contains itself still cannot be born by fresh recursion. These results concern finite construction, not deductive completeness.
 

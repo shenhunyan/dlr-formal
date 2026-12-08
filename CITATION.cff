@@ -13,8 +13,8 @@ authors:
     given-names: "Tingxuan"
     orcid: "https://orcid.org/0009-0003-7012-6303"
 date-released: 2026-12-08
-version: "0.4.1"
-doi: "10.5281/zenodo.24966516"
+version: "0.4.2"
+doi: "10.5281/zenodo.24967201"
 license: MIT
 repository-code: "https://github.com/shenhunyan/dlr-formal"
 keywords:
