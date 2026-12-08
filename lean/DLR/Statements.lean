@@ -58,15 +58,15 @@ def Acyclic (N : Net Name) : Prop := ∀ x, x ∉ cl N {x}
 
 /-- One step of the system. -/
 inductive Step (N : Net Name) : Net Name → Prop where
-  | split₁ (h : N.V = ∅) (a a' d : Name) :
+  | distinguish₁ (h : N.V = ∅) (a a' d : Name) :
       a ∉ N.V → a' ∉ N.V → a ≠ a' → d ∉ N.ED → d ∉ N.EL →
       Step N { N with V := insert a (insert a' N.V), ED := insert d N.ED,
                      endD := Function.update (Function.update N.endD d {a, a'}) a (N.endD a),
                      iota := sorry }
-  | split (x : Name) (hx : x ∈ N.V) (b b' d : Name) : sorry
+  | distinguish (x : Name) (hx : x ∈ N.V) (b b' d : Name) : sorry
   | link (a b l : Name) (ha : a ∈ N.V) (hb : b ∈ N.V) : sorry
-  | foldNew (S : Sub Name) (hS : S.edges.Nonempty) (t : Name) : sorry
-  | foldReuse (S : Sub Name) (t : Name) (hS : S.edges.Nonempty)
+  | recurseNew (S : Sub Name) (hS : S.edges.Nonempty) (t : Name) : sorry
+  | recurseReuse (S : Sub Name) (t : Name) (hS : S.edges.Nonempty)
       (ht : (N.iota t).Nonempty) (hwf : t ∉ cl N S.terms) : sorry
 
 /-- A derivation is a legal sequence of steps from the empty network. -/
@@ -91,7 +91,7 @@ theorem characterization (N : Net Name) (h : WF N) :
 theorem decidable_constructible (N : Net Name) (h : WF N) : Decidable (Constructible N) := by
   sorry
 
-/-- **R2**, Theorem 2: commutation, including the symmetric blocking condition for two folds. -/
+/-- **R2**, Theorem 2: commutation, including the symmetric blocking condition for two recurse steps. -/
 theorem commutation (N N₁ N₂ : Net Name) (op₁ op₂ : Net Name → Net Name)
     (h₁ : Step N N₁) (h₂ : Step N N₂) :
     (∃ M, Step N₁ M ∧ Step N₂ M) ∨ (∃ M, Step N₁ M ∧ Step N₂ M ∧ Iso M M) := by

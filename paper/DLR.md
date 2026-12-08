@@ -2,6 +2,10 @@
 
 Four results on the three-operation system of *Concept and Existence*, Appendix C.
 
+The system is called **DLR** after its three operations: **D**istinction (differentiate),
+**L**inking (link), **R**ecursion (recurse). In the notation of the book they are written
+`D`, `L`, `R`.
+
 ---
 
 ## 1. The system
@@ -69,7 +73,7 @@ it; `R⁰` adds the relations `y ◁ t` for `y ∈ V_S`, and a cycle using one o
 
 *Sufficiency.* Order the terms by `rank`. First apply `D₁` and then `D` once per remaining
 difference edge, creating all terms with empty `ι`. Then for `r = 1, 2, …, max rank`: create every
-link edge whose endpoints both have rank `< r`, and for each term `t` of rank `r` fold its
+link edge whose endpoints both have rank `< r`, and for each term `t` of rank `r` recurse its
 internals one at a time, the first with `R⁺` and the rest with `R⁰`. Every internal of `t` has all
 its terms of rank `< r`, and all its edges already exist: difference edges from the first stage,
 link edges because both endpoints have rank `< r`. The precondition of `R⁰(S,t)` holds because
@@ -117,7 +121,7 @@ operation instances applied; the order affects only which steps are legal.
 edges `E` = images of `E_X` together with the edges of the internals `h(S)`, `S ∈ ι_X(x)`,
 `x ∈ V_X`. Delete every operation that produces no element of `T ∪ E` and adds no such internal;
 keep `D₁` (nothing starts without it), and retarget a `D` whose input was deleted to any surviving
-term — legitimate, since the record of which term a split came from is not part of the network.
+term — legitimate, since the record of which term a D-step came from is not part of the network.
 The surviving sequence is legal: `D` and `L` need only existing terms; `R⁺` needs its subnetwork
 present, and all of its elements are kept; `R⁰` needs `t ∉ cl(S)`, and `cl` in the trimmed network
 is contained in `cl` in `N`. It still contains `X`, since `h` restricted to `X` is an embedding
@@ -141,12 +145,12 @@ the function above; the search terminates.
 **Theorem 4.** Without the conventions, `|X| = |E_D| + |E_L| + Σ_{x∈V_X} |ι_X(x)|`.
 
 *Proof.* Lower bound: each `D` creates exactly one difference edge and edges are never removed, so
-at least `|E_D|` splits; likewise `|E_L|` links; and each `R` adds exactly one internal, while a
-term's first internal requires `R⁺`, so at least `Σ|ι|` folds. Upper bound: the construction of
+at least `|E_D|` D-steps; likewise `|E_L|` links; and each `R` adds exactly one internal, while a
+term's first internal requires `R⁺`, so at least `Σ|ι|` recurses. Upper bound: the construction of
 Theorem 1 has exactly this length. ∎
 
 **Corollary.** With the conventions, `|X|` is that number minus the savings: `k−1` for each run of
-`k` splits on one axis, and `2` for each repeated link-then-fold block. For a successor chain of
+`k` D-steps on one axis, and `2` for each repeated link-then-recurse block. For a successor chain of
 length `n`, the closed form is `2n−1` and the savings are `2(n−2)`, so `|X| = 3` for every `n ≥ 2`.
 
 *Remark.* So the conventions do not measure "difficulty"; they measure **repetition**. The step
@@ -160,7 +164,7 @@ count is a compression rate, not a complexity.
   graph corresponds to a unique (hereditarily finite) set. Theorem 1 has the same shape, but the
   class here is **not** the class of hereditarily finite sets, because extensionality fails: two
   distinct terms may have exactly the same `◁`-members and different internals — e.g. `{0,1}`
-  folded along a difference edge versus along a link edge. So Theorem 1 is a variant with an extra
+  recursed along a difference edge versus along a link edge. So Theorem 1 is a variant with an extra
   pairing constraint (difference edges form a perfect matching on the terms with empty `ι`) and
   subgraph-valued internals; it cannot be derived from the collapsing lemma.
 - **Hyperedge-replacement grammars.** Membership is decidable for HR languages, in general
@@ -185,7 +189,7 @@ count is a compression rate, not a complexity.
 |---|---|---|
 | R1 necessity | every reachable network is tested against (a)(b)(c) | 10,434 isomorphism classes |
 | R1 sufficiency | the construction is run on reachable networks and on 353 randomly generated networks satisfying (a)(b)(c); the result is compared up to isomorphism | 1,853 networks, 0 failures |
-| R2 | all applicable pairs at sampled states, both orders, results compared by canonical form | 129,335 pairs, incl. 20,189 pairs of two folds |
+| R2 | all applicable pairs at sampled states, both orders, results compared by canonical form | 129,335 pairs, incl. 20,189 pairs of two recurse steps |
 | R3 | the trimming construction is applied to every derivation containing a target structure | 23,155 instances, 0 failures |
 | R4 | the closed form is compared with the length of the construction | 1,109 networks, exact match |
 | the isomorphism oracle | canonical form versus brute-force isomorphism | 1,500 pairs + 1,500 perturbations, 0 disagreements |
