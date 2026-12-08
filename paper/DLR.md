@@ -133,35 +133,36 @@ neither does.
 
 ## 4. R3 — A witness of minimal length
 
-**Theorem 3.** Let `X` be embeddable. Then there is a derivation `π` with `X ↪ result(π)`,
-`len(π) = |X|₀`, and
+**Theorem 3.** Let `X` be embeddable and let `k` be the number of its terms with `ι_X(x) = ∅`. Then
+there is a derivation `π` with `X ↪ result(π)` and
 
 ```
-|X|₀ ≤ |V_X| + |E_X| + Σ_{x∈V_X} |ι_X(x)| + 1
+len(π) = ⌈k/2⌉ + |E_L(X)| + Σ_{x∈V_X} |ι_X(x)|  ≤  |V_X| + |E_X| + Σ_{x∈V_X} |ι_X(x)| + 1
 ```
 
-Consequently `|X|₀` and `|X|` are computable by a bounded search.
+Hence `|X|₀` is computable by a bounded search.
 
-*Proof.* Let `k` be the number of terms of `X` with `ι_X(x) = ∅`, and `d` the number of difference
-edges of `X`. Embeddability forces those edges to form a matching on those terms, so `2d ≤ k`. Let
-`X̂` be `X` together with, for each of the remaining `k − 2d` terms, a fresh partner and a difference
-edge joining the two; when `k − 2d` is odd one partner is left unmatched. Then `X̂` satisfies
-(a)–(c): the difference edges are a perfect matching on the terms without internals, every internal
-of `X` carries an edge by embeddability, and the fresh partners carry no internals, so acyclicity is
-inherited. By Theorem 1 `X̂` is constructible, and the construction of that proof has length
-`|E_D(X̂)| + |E_L(X̂)| + Σ|ι_X̂|`, which by Theorem 4 is `|X̂|₀`. Now
-`|E_D(X̂)| = d + ⌈(k−2d)/2⌉ = ⌈k/2⌉`, while links and internals are those of `X`; hence `len(π) = |X|₀`
-for a derivation `π` with endpoint `X̂`. The identity on `X` embeds `X` into `X̂`, since the internals
-of `X` are internals of `X̂`; so `X ↪ result(π)`. The bound follows from `⌈k/2⌉ ≤ |V_X|` and
-`|E_L(X)| ≤ |E_X|`. ∎
+*Proof.* Let `d` be the number of difference edges of `X`. Embeddability forces those edges to form a
+matching on the terms with empty `ι`, so `2d ≤ k`. Let `X̂` be `X` together with, for each of the
+remaining `k − 2d` terms, a fresh partner and a difference edge joining the two; when `k − 2d` is odd
+one partner is left unmatched. Then `X̂` satisfies (a)–(c): the difference edges are a perfect matching
+on the terms without internals, every internal of `X` carries an edge by embeddability, and the fresh
+partners carry no internals, so acyclicity is inherited. By Theorem 1 `X̂` is constructible, and the
+construction of that proof performs exactly one `D` per difference edge of `X̂`, one `L` per link edge,
+and one `R` per internal — so it has length `|E_D(X̂)| + |E_L(X̂)| + Σ|ι_X̂|`, with no counting
+convention applied. Now `|E_D(X̂)| = d + ⌈(k−2d)/2⌉ = ⌈k/2⌉`, while the link edges and internals are
+those of `X`. The identity on `X` embeds `X` into `X̂`, since the internals of `X` are internals of
+`X̂`; so `X ↪ result(π)`. The bound follows from `⌈k/2⌉ ≤ |V_X|` and `|E_L(X)| ≤ |E_X|`. ∎
 
-*Remark.* The argument is a construction, not a deletion. An earlier version trimmed a given
-derivation by dropping every operation that contributes nothing to the image of `X`; that works only
-if one also keeps the host's descending closure, because an image term may carry internals that `X`
-does not have, and the count of surviving steps is then not bounded by `|V_X|` alone. The
-construction above avoids the detour: it builds the smallest host that can carry `X`, and reads its
-length off the closed form. The trimming variant is still checked by machine (§7), since it is the
-form a reader is likely to try first.
+*Remark.* The argument is a construction, not a deletion, and it has to be. Trimming a given
+derivation fails on a concrete case: take a successor chain and let `X` consist of its last two terms
+together with the link between them. Trimming keeps the recursion that produced the penultimate term
+but deletes the link that recursion folded — the link joining the antepenultimate term to the first
+one — because that link is not part of `X`; the remaining sequence is then illegal. The theorem is
+still true for this `X`, but only because `X` can be embedded differently, into the shallow end of the
+same network. A proof by deletion would have to search over embeddings; the construction above fixes
+one in advance, namely the one into the smallest host that can carry `X`. The trimming variant is
+still checked by machine (§7), since it is the form a reader is likely to try first.
 
 ---
 
@@ -275,8 +276,8 @@ driver searches for counterexamples inside explicit bounds; it is not a proof.
 | R1 sufficiency | construction run on reachable networks and on 353 random networks satisfying (a)(b)(c); compared up to isomorphism | 1,853 networks, 0 failures |
 | R2 | all applicable pairs at sampled states, both orders, compared by canonical form | 129,335 pairs; 20,189 of two recursions |
 | R4, constructible | closed form against the length of the construction | 1,109 networks, exact |
-| R4, general | closed form against the shortest derivation found by exhaustive search, over embeddable networks, non-constructible ones included | 220 networks, exact |
-| R3 | trimming applied to every derivation containing a target | 23,155 instances, 0 failures |
+| R3 and R4, general | the constructed witness has length equal to the closed form, and exhaustive search finds no shorter derivation, over embeddable networks, non-constructible ones included | 220 networks, exact |
+| trimming variant (not used in the proof) | trimming applied to every derivation containing a target | 23,155 instances, 0 failures |
 | the isomorphism oracle | canonical form against brute-force isomorphism | 3,000 cases, 0 disagreements |
 
 The search bounds for R1 and R2 are `|V| ≤ 5`, `|E_D| ≤ 3`, `|E_L| ≤ 4`, at most three internals of

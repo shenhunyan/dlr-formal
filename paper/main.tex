@@ -207,38 +207,41 @@ works, or neither does.
 \section{R3: a witness of minimal length}
 
 \begin{theorem}\label{thm:witness}
-Let $X$ be embeddable. Then there is a derivation $\pi$ with $X\emb\mathrm{result}(\pi)$,
-$\len(\pi)=|X|_0$, and
+Let $X$ be embeddable and let $k$ be the number of its terms with $\iot_X(x)=\emptyset$. Then there
+is a derivation $\pi$ with $X\emb\mathrm{result}(\pi)$ and
 \[
-  |X|_0 \;\le\; |V_X|+|E_X|+\sum_{x\in V_X}|\iot_X(x)|+1 .
+  \len(\pi) \;=\; \Bigl\lceil \tfrac{k}{2}\Bigr\rceil + |E_L(X)| + \sum_{x\in V_X}|\iot_X(x)|
+  \;\le\; |V_X|+|E_X|+\sum_{x\in V_X}|\iot_X(x)|+1 .
 \]
-Consequently $|X|_0$ and $|X|$ are computable by a bounded search.
+Hence $|X|_0$ is computable by a bounded search.
 \end{theorem}
 
 \begin{proof}
-Let $k$ be the number of terms of $X$ with $\iot_X(x)=\emptyset$, and $d$ the number of difference
-edges of $X$. Embeddability forces those edges to form a matching on those terms, so $2d\le k$. Let
-$\hat X$ be $X$ together with, for each of the remaining $k-2d$ terms, a fresh partner and a
-difference edge joining the two; when $k-2d$ is odd one partner is left unmatched. Then $\hat X$
-satisfies (a)--(c): the difference edges are a perfect matching on the terms without internals, every
-internal of $X$ carries an edge by embeddability, and the fresh partners carry no internals, so
-acyclicity is inherited. By Theorem~\ref{thm:char} $\hat X$ is constructible, and the construction
-of that proof has length $|\ED(\hat X)|+|\EL(\hat X)|+\sum|\iot_{\hat X}|$, which by
-Theorem~\ref{thm:cost} is $|\hat X|_0$. Now $|\ED(\hat X)|=d+\lceil (k-2d)/2\rceil=\lceil k/2\rceil$,
-while links and internals are those of $X$; hence $\len(\pi)=|X|_0$ for a derivation $\pi$ with
-endpoint $\hat X$. The identity on $X$ embeds $X$ into $\hat X$, since the internals of $X$ are
-internals of $\hat X$; so $X\emb\mathrm{result}(\pi)$. The bound follows from $\lceil
-k/2\rceil\le|V_X|$ and $|E_L(X)|\le|E_X|$.
+Let $d$ be the number of difference edges of $X$. Embeddability forces those edges to form a matching
+on the terms with empty $\iot$, so $2d\le k$. Let $\hat X$ be $X$ together with, for each of the
+remaining $k-2d$ terms, a fresh partner and a difference edge joining the two; when $k-2d$ is odd one
+partner is left unmatched. Then $\hat X$ satisfies (a)--(c): the difference edges are a perfect
+matching on the terms without internals, every internal of $X$ carries an edge by embeddability, and
+the fresh partners carry no internals, so acyclicity is inherited. By Theorem~\ref{thm:char} $\hat X$
+is constructible, and the construction of that proof performs exactly one $D$ per difference edge of
+$\hat X$, one $L$ per link edge, and one $R$ per internal --- so it has length
+$|\ED(\hat X)|+|\EL(\hat X)|+\sum|\iot_{\hat X}|$, with no counting convention applied. Now
+$|\ED(\hat X)|=d+\lceil (k-2d)/2\rceil=\lceil k/2\rceil$, while the link edges and internals are
+those of $X$. The identity on $X$ embeds $X$ into $\hat X$, since the internals of $X$ are internals
+of $\hat X$; so $X\emb\mathrm{result}(\pi)$. The bound follows from $\lceil k/2\rceil\le|V_X|$ and
+$|E_L(X)|\le|E_X|$.
 \end{proof}
 
 \begin{remark}
-The argument is a construction, not a deletion. An earlier version trimmed a given derivation by
-dropping every operation that contributes nothing to the image of $X$; that works only if one also
-keeps the host's descending closure, because an image term may carry internals that $X$ does not
-have, and the count of surviving steps is then not bounded by $|V_X|$ alone. The construction above
-avoids the detour: it builds the smallest host that can carry $X$, and reads its length off the closed
-form. The trimming variant is still checked by machine (Section~\ref{sec:machine}), since it is the
-form a reader is likely to try first.
+The argument is a construction, not a deletion, and it has to be. Trimming a given derivation fails
+on a concrete case: take a successor chain and let $X$ consist of its last two terms together with
+the link between them. Trimming keeps the recursion that produced the penultimate term but deletes
+the link that recursion folded --- the link joining the antepenultimate term to the first one ---
+because that link is not part of $X$; the remaining sequence is then illegal. The theorem is still
+true for this $X$, but only because $X$ can be embedded differently, into the shallow end of the same
+network. A proof by deletion would have to search over embeddings; the construction above fixes one
+in advance, namely the one into the smallest host that can carry $X$. The trimming variant is still
+checked by machine (Section~\ref{sec:machine}), since it is the form a reader is likely to try first.
 \end{remark}
 
 \section{R4: the cost has a closed form}
@@ -260,7 +263,7 @@ least $\lceil k/2\rceil$. Likewise at least $|E_L(X)|$ link steps, and at least
 $\sum_x|\iot_X(x)|$ recursion steps, since an embedding sends distinct internals of a term to
 distinct internals of its image and each $R$ adds exactly one internal.
 
-Upper bound. The construction of Theorem~\ref{thm:witness} has length
+Upper bound. Theorem~\ref{thm:witness} exhibits a derivation of exactly
 $\lceil k/2\rceil+|E_L(X)|+\sum_x|\iot_X(x)|$.
 \end{proof}
 
@@ -373,13 +376,24 @@ explicitly.
 
 \paragraph{Not a limitative theorem.} A limitative result needs a gap between what holds and what is
 obtainable: true but unprovable, enumerable but undecidable. No such gap exists here --- R1 gives
-necessary and sufficient conditions, checked in linear time. The reason is structural. G\"odelian
-self-reference is fatal only when it sits inside a \emph{provability} predicate, and a provability
-predicate is an unbounded search over proofs. \textsf{DLR} has no provability predicate. Its only way
-of expressing self-reference is to recurse a subnetwork that contains the term being folded, and the
-proviso $t\notin\cl(S)$ forbids exactly that. Dropping the proviso (Section~\ref{sec:lit}, last
-paragraph) adds cyclic structures but not undecidability: the operations still only add, so
-derivations remain bounded by their results.
+necessary and sufficient conditions, checked in linear time. The reason is \emph{not} that
+\textsf{DLR} avoids self-reference. Self-reference by itself is never what makes such an argument
+work, and neither Cantor's diagonal nor the halting problem goes through a provability predicate.
+What a limitative argument needs is a \emph{universal enumeration}: a single object ranging over all
+proofs, or all programs, or all formulas, so that the diagonal can be turned against it.
+\textsf{DLR} has no such object. Networks are finite, no operation gathers terms into one, and there
+is no term standing for all terms. Its only way of expressing self-reference is to recurse a
+subnetwork that contains the term being folded, and the proviso $t\notin\cl(S)$ forbids exactly
+that. Dropping the proviso (Section~\ref{sec:lit}, last paragraph) adds cyclic structures but not
+undecidability: the operations still only add, so derivations remain bounded by their results.
+
+\paragraph{Two boundaries, not one.} It is tempting to place \textsf{DLR} in a hierarchy whose top is
+G\"odel and Turing. That picture is already wrong before \textsf{DLR} enters it, because the two
+boundaries have different causes. Decidability is lost to \emph{deletion}: a derivation can then be
+longer than its result, and reachability becomes an unbounded search. Incompleteness is lost to a
+\emph{universal enumeration}: a diagonal needs an object that ranges over the very class it is
+supposed to escape. \textsf{DLR} has neither, so it neither produces a limitative theorem nor sits
+one level below one; there is no such level.
 
 \paragraph{The threshold is deletion, not self-reference.} If no operation decreases the number of
 elements and none is vacuous, each step adds at most one term, one edge or one internal, so the length
@@ -401,10 +415,13 @@ system & membership / reachability & relation to \textsf{DLR} \\
 monotone rewriting & decidable, by bounded search & \textsf{DLR} is an instance; the bound is attained \\
 hyperedge replacement & decidable; polynomial for a fixed grammar, NP- or EXPTIME-complete in general & rules far more restricted here \\
 general graph rewriting & undecidable & what one gets by adding deletion \\
-G\"odel / Turing boundary & unprovable / undecidable & strictly outside; unreachable from here \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+The table has no G\"odel row on purpose. A row would suggest that \textsf{DLR} occupies a level
+beneath one, and the column --- membership, reachability --- is not the question incompleteness
+answers.
 
 \paragraph{The price.} A system that only adds has no dynamics. It can generate a structure but cannot
 evolve one, and it cannot express a structure being destroyed. This is the trade against
@@ -438,9 +455,11 @@ R2 & all applicable pairs at sampled states, both orders, compared by canonical 
 & 129{,}335 pairs; 20{,}189 of two recursions \\
 R4, constructible & closed form against the length of the construction
 & 1{,}109 networks, exact \\
-R4, general & closed form against the shortest derivation found by exhaustive search, over
-embeddable networks, non-constructible ones included & 220 networks, exact \\
-R3 & trimming applied to every derivation containing a target & 23{,}155 instances, 0 failures \\
+R3 and R4, general & the constructed witness has length equal to the closed form, and exhaustive
+search finds no shorter derivation, over embeddable networks, non-constructible ones included
+& 220 networks, exact \\
+trimming variant (not used in the proof) & trimming applied to every derivation containing a target
+& 23{,}155 instances, 0 failures \\
 isomorphism oracle & canonical form against brute-force isomorphism & 3{,}000 cases, 0 disagreements \\
 \bottomrule
 \end{tabular}
