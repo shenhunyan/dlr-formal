@@ -31,29 +31,29 @@
 
 \begin{abstract}
 We study \textsf{DLR}, a three-operation generation system on finite networks: \emph{distinction}
-adds two fresh terms with a difference edge between them, \emph{linking} adds a link edge between
-any two existing terms, and \emph{recursion} folds a subnetwork into a term, subject to a
-well-foundedness proviso. Four results are proved and machine-checked by exhaustive search.
-(i) A finite network is constructible if and only if three conditions hold --- a matching condition
-on the terms without internals, an edge condition on internals, and acyclicity of the internal
-relation --- whence constructibility is decidable in linear time. (ii) Any two applicable
-operations commute up to isomorphism, with two exceptions whose blocking condition is symmetric;
-hence the endpoint of a derivation depends only on the operation instances applied. (iii) A
-trimming argument bounds the length of a derivation by a function of the target structure alone,
-so the minimal construction cost is computable. (iv) Without the counting conventions the cost has
-a closed form, namely the number of elements; the conventions therefore measure repetition, not
-difficulty. A code-length variant is isolated, in which a run of $m$ repetitions is charged
-$\lceil\log_2 m\rceil$ instead of nothing; under it a successor chain of length $n$ costs
-$3+\lceil\log_2(n-1)\rceil$ instead of $3$. Along the way we show that the class of constructible networks is \emph{not} the class
-of hereditarily finite sets, since extensionality fails, so the characterization cannot be derived
-from Mostowski's collapsing lemma. Since constructibility is decidable, the system yields no
+adds two fresh terms joined by a difference edge, \emph{linking} adds a link edge between any two
+existing terms, and \emph{recursion} folds a subnetwork into a term, subject to a well-foundedness
+proviso. We prove four results and report bounded computational tests. (i) A finite network is
+constructible if and only if three conditions hold --- the difference edges form a perfect matching
+on the terms without internals, every internal carries an edge, and the internal relation is acyclic
+--- whence constructibility is decidable in linear time. (ii) Any two applicable operations commute
+up to isomorphism, the only possible conflict being a pair of recursions, which is blocked under a
+symmetric condition; hence the endpoint of a derivation depends only on the operation instances
+applied. (iii) A closed form: for every embeddable structure $X$ the cost without conventions is
+$\lceil k/2\rceil+|E_L|+\sum_x|\iot_X(x)|$, where $k$ counts the terms of $X$ without internals.
+The counting conventions therefore measure repetition, not difficulty. (iv) A witness of exactly that
+length is exhibited, so the minimal cost is computable. A code-length variant charges
+$\lceil\log_2 m\rceil$ for a run of $m$ repetitions; a successor chain of length $n$ then costs
+$3+\lceil\log_2(n-1)\rceil$ instead of $3$. Since constructibility is decidable the system yields no
 limitative theorem; Section~\ref{sec:sit} locates it among monotone rewriting, hyperedge replacement
-and general graph rewriting, and states what the decidability costs.
+and general graph rewriting. Along the way we show that the class of constructible networks is
+\emph{not} the class of hereditarily finite sets --- extensionality already fails at the first
+distinction --- so the characterization cannot be read off from Mostowski's collapsing lemma.
 \end{abstract}
 
 \vspace{0.5em}
 \noindent\textbf{Keywords:} graph rewriting; decidability; monotone rewriting; well-founded sets;
-hereditarily finite sets; structured sets; formal ontology; distinction
+hereditarily finite sets; structured sets; formal ontology; description length
 
 \noindent\textbf{MSC 2020:} 68Q42 (primary); 03E70, 68Q25 (secondary)
 
@@ -75,15 +75,16 @@ multiple edges between one pair are allowed;
 $E_S\subseteq \ED\cup\EL$, and every edge of $E_S$ having both endpoints in $V_S$.
 \end{itemize}
 
-Derived notions. $y\triangleleft x$ iff $y\in V_S$ for some $S\in\iot(x)$. $\cl(A)$ is the set of
-terms reachable from $A$ by $\triangleleft^{*}$ (reflexive--transitive), computed in the current
-network. $\rank$ is the rank function of $\triangleleft$ when it is acyclic.
+Derived notions. $y\triangleleft x$ iff $y\in V_S$ for some $S\in\iot(x)$; thus $\triangleleft$ runs
+from a container to its members, and $\cl(A)$ is the set of terms reachable from $A$ by
+$\triangleleft^{*}$ (reflexive--transitive), computed in the current network. $\rank$ is the rank
+function of $\triangleleft$ when it is acyclic.
 
 The five operations are partial functions; all of them only add.
 
 \begin{center}
 \small
-\begin{tabular}{@{}lp{0.24\textwidth}p{0.48\textwidth}@{}}
+\begin{tabular}{@{}lp{0.26\textwidth}p{0.46\textwidth}@{}}
 \toprule
 operation & precondition & effect \\
 \midrule
@@ -91,14 +92,18 @@ $D_1$ & $V=\emptyset$ & add fresh $a,a'$ with $\iot=\emptyset$, and a difference
 $D(x)$ & $x\in V$ & add fresh $b,b'$ with $\iot=\emptyset$, and a difference edge $\{b,b'\}$ \\
 $L(a,b)$ & $a,b\in V$ & add a link edge $\{|a,b|\}$ \\
 $R^{+}(S)$ & $S\in\Sub(N)$, $E_S\neq\emptyset$ & add a fresh $t$ with $\iot(t)=\{S\}$ \\
-$R^{0}(S,t)$ & $S\in\Sub(N)$, $E_S\neq\emptyset$, $\iot(t)\neq\emptyset$, $t\notin\cl(S)$
-  & $\iot(t):=\iot(t)\cup\{S\}$ \\
+$R^{0}(S,t)$ & $S\in\Sub(N)$, $E_S\neq\emptyset$, $\iot(t)\neq\emptyset$, $S\notin\iot(t)$,
+  $t\notin\cl(S)$ & $\iot(t):=\iot(t)\cup\{S\}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
+The clause $S\notin\iot(t)$ rules out a step that leaves the network unchanged; without it a
+derivation could be padded at will and no length bound could hold.
+
 A \emph{derivation} is a finite sequence of operations from the empty network, each applicable at
-its place. $\mathrm{result}(\pi)$ is its endpoint. A network is \emph{constructible} if it is
+its place; the empty sequence is a derivation, with the empty network as endpoint.
+$\mathrm{result}(\pi)$ is the endpoint of $\pi$. A network is \emph{constructible} if it is
 isomorphic to some $\mathrm{result}(\pi)$.
 
 Two \emph{counting conventions} change the count, not the system. \emph{Convention 1}: a maximal
@@ -107,10 +112,17 @@ pair of adjacent steps $(L(p,c),R(S))$ with $S=(\{p,c\},\{l\})$, $l$ the edge ju
 run of adjacent blocks $B_1,\dots,B_m$ with $p_{k+1}=\mathrm{out}(B_k)$ and $c_{k+1}=c_1$, the
 blocks $B_2,\dots,B_m$ count zero.
 
-$\cost(\pi)$ is the length of $\pi$ after applying the conventions (without conventions,
-$\cost(\pi)=\len(\pi)$). $|X|:=\min\{\cost(\pi): X\emb\mathrm{result}(\pi)\}$, where $\emb$ is
-embedding: injective on terms and on edges, preserving endpoints and mapping each internal
-subnetwork of $X$ into an internal subnetwork of the image term.
+$\cost(\pi)$ is the length of $\pi$ after applying the conventions. We write $\len(\pi)$ for the raw
+length and reserve $\cost_0:=\len$ for the count without conventions. For a network $X$,
+\[
+  |X|_0:=\min\{\len(\pi): X\emb\mathrm{result}(\pi)\},\qquad
+  |X|:=\min\{\cost(\pi): X\emb\mathrm{result}(\pi)\},
+\]
+where $\emb$ is \emph{embedding}: injective on terms and on edges, preserving endpoints, and sending
+each internal subnetwork of $X$ to an internal subnetwork of the image term --- the image itself must
+be an internal, not merely contained in one. This last clause matters for
+Theorem~\ref{thm:cost}: were containment enough, a structure with nested internals could be embedded
+in a host that carries only the larger one, and the count below would fail.
 
 \section{R1: characterization}
 
@@ -124,6 +136,8 @@ every term with $\iot(x)\neq\emptyset$ is the endpoint of none;
 \end{enumerate}
 \end{theorem}
 
+Condition (a) says that the difference edges form a perfect matching on the terms without internals.
+
 \begin{proof}[Necessity]
 Induction on the length of a derivation. Initially vacuous. $D$ adds two terms with empty $\iot$
 and one difference edge joining them, so (a) is preserved; $L$ adds only a link edge; $R^{+}$ adds a
@@ -136,20 +150,23 @@ one of them must return to $t$, i.e.\ $t\in\cl(S)$, which the precondition forbi
 
 \begin{proof}[Sufficiency]
 Order the terms by $\rank$. First apply $D_1$ and then $D$ once per remaining difference edge,
-creating all terms with empty $\iot$. Then for $r=1,2,\dots,\max\rank$: create every link edge whose
-endpoints both have rank $<r$, and for each term $t$ of rank $r$ fold its internals one at a time,
-the first with $R^{+}$ and the rest with $R^{0}$. Every internal of $t$ has all its terms of rank
-$<r$, and all its edges already exist: difference edges from the first stage, link edges because
-both endpoints have rank $<r$. The precondition of $R^{0}(S,t)$ holds because $\cl$ in the current
-network is contained in $\cl$ in $N$, and $t\notin\cl_N(S)$ by (c). Finally create the remaining
-link edges. The result is isomorphic to $N$.
+creating all terms with empty $\iot$. Then for $r=1,2,\dots,\max\rank$: create every link edge with
+both endpoints of rank $<r$ that has not been created yet, and for each term $t$ of rank $r$ fold
+its internals one at a time, the first with $R^{+}$ and the rest with $R^{0}$. Every internal of $t$
+has all its terms of rank $<r$, and all its edges already exist: difference edges from the first
+stage, link edges because both endpoints have rank $<r$. The precondition of $R^{0}(S,t)$ holds
+because $\cl$ in the current network is contained in $\cl$ in $N$, and $t\notin\cl_N(S)$ by (c).
+Finally create the remaining link edges. The result is isomorphic to $N$.
 \end{proof}
 
-\begin{corollary}
+\begin{corollary}\label{cor:linear}
 Constructibility is decidable in time linear in
 $|V|+|\ED|+|\EL|+\sum_x\sum_{S\in\iot(x)}(|V_S|+|E_S|)$: check (a) by counting degrees, (b) by
-scanning internals, (c) by a topological sort.
+scanning internals, (c) by a topological sort of $\triangleleft$.
 \end{corollary}
+
+Acyclicity is a global condition, so the procedure is three passes, not three local checks; each pass
+is linear in the size of the explicitly given input, internals included.
 
 \section{R2: commutation}
 
@@ -172,9 +189,10 @@ $S$ is a subnetwork with an edge) are unaffected by any operation, and the preco
 unaffected by $D$, $L$, $R^{+}$. This gives (1).
 
 For (2): applying $(S,t)$ adds the relations $y\triangleleft t$ for $y\in V_S$. This enlarges
-$\cl(S')$ only if $t\in\cl(S')$; and then $t'\in\cl(S')$ iff $t'\in\cl(S)$ (as $t'\notin\cl(S')$
-before, by applicability). So $(S',t')$ is blocked iff $t\in\cl(S')$ and $t'\in\cl(S)$. Exchanging
-the two instances gives the same condition.
+$\cl(S')$ only if $t\in\cl(S')$, and then the new part is $\{t\}\cup\cl(S)$. Since $t'\neq t$ --- if
+$t'=t$ then $t\in\cl(S')$ already, contradicting the applicability of $(S',t')$ --- we get
+$t'\in\cl(S')$ after the step iff $t'\in\cl(S)$. So $(S',t')$ is blocked iff $t\in\cl(S')$ and
+$t'\in\cl(S)$. Exchanging the two instances gives the same condition.
 \end{proof}
 
 \begin{corollary}
@@ -182,131 +200,165 @@ With names fixed, the endpoint of a derivation depends only on the multiset of o
 applied; the order affects only which steps are legal.
 \end{corollary}
 
-\section{R3: trimming}
+The only obstruction is therefore a pair of recursions that would close a cycle through each other:
+two terms already present, each about to take in a subnetwork containing the other. Either order
+works, or neither does.
 
-\begin{theorem}\label{thm:trim}
-If $X\emb\mathrm{result}(\pi)$, there is a derivation $\pi'$ with $X\emb\mathrm{result}(\pi')$,
-$\cost(\pi')\le\cost(\pi)$, and
+\section{R3: a witness of minimal length}
+
+\begin{theorem}\label{thm:witness}
+Let $X$ be embeddable. Then there is a derivation $\pi$ with $X\emb\mathrm{result}(\pi)$,
+$\len(\pi)=|X|_0$, and
 \[
-  \len(\pi') \;\le\; 2|V_X|+|E_X|+\sum_{x\in V_X}|\iot_X(x)|+1 .
+  |X|_0 \;\le\; |V_X|+|E_X|+\sum_{x\in V_X}|\iot_X(x)|+1 .
 \]
+Consequently $|X|_0$ and $|X|$ are computable by a bounded search.
 \end{theorem}
 
 \begin{proof}
-Let $h$ be the embedding and $N=\mathrm{result}(\pi)$. Keep the terms $T=h[\cl_X(V_X)]$ and the
-edges $E$ = images of $E_X$ together with the edges of the internals $h(S)$, $S\in\iot_X(x)$,
-$x\in V_X$. Delete every operation that produces no element of $T\cup E$ and adds no such internal;
-keep $D_1$ (nothing starts without it), and retarget a $D$ whose input was deleted to any surviving
-term --- legitimate, since the record of which term a differentiation step came from is not part of
-the network. The surviving sequence is legal: $D$ and $L$ need only existing terms; $R^{+}$ needs its
-subnetwork present, and all of its elements are kept; $R^{0}$ needs $t\notin\cl(S)$, and $\cl$ in the
-trimmed network is contained in $\cl$ in $N$. It still contains $X$, since $h$ restricted to $X$ is an
-embedding into the trimmed network. Cost does not increase: deleting steps cannot create a new
-charge, and blocks that survive stay adjacent.
-
-For the length: each surviving $D$ produces a term of $T$, each surviving $L$ an edge of $E$, each
-surviving $R$ a term of $T$ or one of the at most $\sum|\iot_X|$ kept internals; and $|T|\le|V_X|$,
-$|E|\le|E_X|$.
+Let $k$ be the number of terms of $X$ with $\iot_X(x)=\emptyset$, and $d$ the number of difference
+edges of $X$. Embeddability forces those edges to form a matching on those terms, so $2d\le k$. Let
+$\hat X$ be $X$ together with, for each of the remaining $k-2d$ terms, a fresh partner and a
+difference edge joining the two; when $k-2d$ is odd one partner is left unmatched. Then $\hat X$
+satisfies (a)--(c): the difference edges are a perfect matching on the terms without internals, every
+internal of $X$ carries an edge by embeddability, and the fresh partners carry no internals, so
+acyclicity is inherited. By Theorem~\ref{thm:char} $\hat X$ is constructible, and the construction
+of that proof has length $|\ED(\hat X)|+|\EL(\hat X)|+\sum|\iot_{\hat X}|$, which by
+Theorem~\ref{thm:cost} is $|\hat X|_0$. Now $|\ED(\hat X)|=d+\lceil (k-2d)/2\rceil=\lceil k/2\rceil$,
+while links and internals are those of $X$; hence $\len(\pi)=|X|_0$ for a derivation $\pi$ with
+endpoint $\hat X$. The identity on $X$ embeds $X$ into $\hat X$, since the internals of $X$ are
+internals of $\hat X$; so $X\emb\mathrm{result}(\pi)$. The bound follows from $\lceil
+k/2\rceil\le|V_X|$ and $|E_L(X)|\le|E_X|$.
 \end{proof}
 
-\begin{corollary}
-$|X|$ is computable: enumerate derivations by increasing cost, bounded in length by the function
-above; the search terminates.
-\end{corollary}
-
 \begin{remark}
-The constant is not optimised; the machine check verified the weaker bound
-$|V_X|+|E_X|+2\cdot\cost(\pi)$ on 23{,}155 instances.
+The argument is a construction, not a deletion. An earlier version trimmed a given derivation by
+dropping every operation that contributes nothing to the image of $X$; that works only if one also
+keeps the host's descending closure, because an image term may carry internals that $X$ does not
+have, and the count of surviving steps is then not bounded by $|V_X|$ alone. The construction above
+avoids the detour: it builds the smallest host that can carry $X$, and reads its length off the closed
+form. The trimming variant is still checked by machine (Section~\ref{sec:machine}), since it is the
+form a reader is likely to try first.
 \end{remark}
 
 \section{R4: the cost has a closed form}
 
 \begin{theorem}\label{thm:cost}
-Without the conventions,
+Let $X$ be embeddable, and let $k$ be the number of its terms with $\iot_X(x)=\emptyset$. Then
 \[
-  |X| \;=\; |\ED|+|\EL|+\sum_{x\in V_X}|\iot_X(x)| .
+  |X|_0 \;=\; \Bigl\lceil \tfrac{k}{2}\Bigr\rceil \;+\; |E_L(X)| \;+\; \sum_{x\in V_X}|\iot_X(x)| .
 \]
 \end{theorem}
 
 \begin{proof}
-Lower bound: each $D$ creates exactly one difference edge and edges are never removed, so at least
-$|\ED|$ differentiation steps; likewise $|\EL|$ links; and each $R$ adds exactly one internal, while a
-term's first internal requires $R^{+}$, so at least $\sum|\iot|$ recursion steps. Upper bound: the
-construction of Theorem~\ref{thm:char} has exactly this length.
+Lower bound. Let $\pi$ be a derivation with $X\emb\mathrm{result}(\pi)$, and $N=\mathrm{result}(\pi)$.
+Each $D$ creates exactly one difference edge and edges are never removed, so $\pi$ has at least
+$|\ED(N)|$ differentiation steps; by (a) applied to $N$, the terms of $N$ with empty $\iot$ are
+exactly the $2|\ED(N)|$ endpoints of its difference edges, and each such endpoint is the image of at
+most one term of $X$ with empty $\iot$. Hence $2|\ED(N)|\ge k$ and the number of $D$ steps is at
+least $\lceil k/2\rceil$. Likewise at least $|E_L(X)|$ link steps, and at least
+$\sum_x|\iot_X(x)|$ recursion steps, since an embedding sends distinct internals of a term to
+distinct internals of its image and each $R$ adds exactly one internal.
+
+Upper bound. The construction of Theorem~\ref{thm:witness} has length
+$\lceil k/2\rceil+|E_L(X)|+\sum_x|\iot_X(x)|$.
 \end{proof}
 
-\begin{corollary}
-With the conventions, $|X|$ is that number minus the savings: $k-1$ for each run of $k$
-differentiation steps on one axis, and $2$ for each repeated link-then-recurse block. For a successor
-chain of length $n$, the closed form is $2n-1$ and the savings are $2(n-2)$, so $|X|=3$ for every
-$n\ge 2$.
+\begin{corollary}\label{cor:constructible}
+If $X$ is constructible then $k=2|\ED(X)|$, so $|X|_0=|\ED|+|\EL|+\sum_x|\iot_X(x)|$; and with the
+conventions, $|X|$ is that number minus the savings: $k'-1$ for each run of $k'$ differentiation
+steps on one axis, and $2$ for each repeated link-then-recurse block.
 \end{corollary}
 
+\begin{remark}\label{rem:atom}
+The general form is not a cosmetic variant. Take $X$ to be a single term with no edge and no
+internal, so $k=1$: the naive count $|\ED|+|\EL|+\sum|\iot|$ gives $0$, but the empty network contains
+no term, so at least one distinction must be drawn and $|X|_0=1$. A structure that violates (a) is not
+constructible, yet it is embeddable, and its cost is the cost of the smallest constructible structure
+that carries it. The first such case is the atom: to have one thing at all, one must have drawn a
+distinction.
+\end{remark}
+
 \begin{remark}
-So the conventions do not measure difficulty; they measure \emph{repetition}. The step count is a
-compression rate, not a complexity.
+So the conventions do not measure difficulty; they measure \emph{repetition}. The raw count is a
+compression rate under a fixed codebook, not a complexity.
 \end{remark}
 
 \subsection{A code-length variant of the cost}
 
 Convention 2 charges nothing for a repetition. That is defensible as a phenomenology of rules ---
 repeating a rule does not introduce a new rule --- but it cannot be a code length: to describe
-``repeat this block $m$ times'' one needs $\lceil\log_2 m\rceil$ bits, not zero. Replacing the
-charge by that amount gives a second, sharper measure.
+``repeat this block $m$ times'' one needs $\lceil\log_2 m\rceil$ bits, not zero.
 
 \begin{proposition}[Code-length variant]\label{prop:log}
-Replace Convention 2 by: a maximal run of $m$ adjacent blocks with the same $c$ and chained
-outputs costs $2+\lceil\log_2 m\rceil$. Then for every structure $X$,
+Replace Convention 2 by: a maximal run of $m$ adjacent blocks with the same $c$ and chained outputs
+costs $2+\lceil\log_2 m\rceil$, and let $\cost_{\log}$ be the resulting charge, with
+$|X|_{\log}:=\min\{\cost_{\log}(\pi):X\emb\mathrm{result}(\pi)\}$. Then for every derivation $\pi$,
 \[
-  |X|_{\log} \;=\; |X| \;+\; \sum_{\text{runs}} \Bigl\lceil \log_2 m \Bigr\rceil ,
+  \cost_{\log}(\pi) \;=\; \cost(\pi) \;+\; \sum_{\text{runs of }\pi}\Bigl\lceil \log_2 m \Bigr\rceil ,
 \]
-the sum being over the maximal runs of Convention 2. In particular a successor chain of length $n$
-costs $3+\lceil\log_2(n-1)\rceil$, whereas it costs $3$ under the original convention.
+the sum being over the maximal runs of Convention 2 in $\pi$. In particular the construction of
+Theorem~\ref{thm:witness} gives, for a successor chain of length $n$,
+$|X_n|_{\log}\le 3+\lceil\log_2(n-1)\rceil$, whereas $|X_n|=3$ under the original convention.
 \end{proposition}
 
 \begin{proof}
 Immediate from the two definitions: the original run costs $2$, the variant costs
-$2+\lceil\log_2 m\rceil$, and every other operation is charged identically. For the chain, the
-closed form of Theorem~\ref{thm:cost} is $2n-1$, the savings of Convention 2 are $2(n-2)$, and the
-variant adds $\lceil\log_2(n-1)\rceil$.
+$2+\lceil\log_2 m\rceil$, and every other operation is charged identically. For the chain, the raw
+count of Corollary~\ref{cor:constructible} is $2n-1$, the savings of Convention 2 are $2(n-2)$, and
+the variant adds $\lceil\log_2(n-1)\rceil$; the value $3$ is attained, the bound is what the
+construction gives.
 \end{proof}
 
 \begin{remark}
+The identity is per derivation, and it must be: the derivation minimising $\cost$ need not minimise
+$\cost_{\log}$, since the two charges see different runs. So $|X|_{\log}$ is a minimum of
+$\cost+P$ over derivations, and the chain value above is an upper bound until a matching lower bound
+is supplied.
+
 The two measures answer different questions. $|X|$ counts \emph{how many distinct patterns} a
 construction uses, and is therefore blind to how often a pattern is repeated: every chain has cost
 $3$. $|X|_{\log}$ counts \emph{how long the repetition is}, and is unbounded along the chains. Only
-the second is a description length in the sense of minimum description length; the first is the
-special case in which the codebook between describer and reader is so rich that repetitions are
-free.
+the second has the shape of a description length; the first is the special case in which the codebook
+shared by describer and reader is so rich that repetitions are free.
 \end{remark}
 
 \begin{remark}
-$|X|_{\log}$ is the right \emph{form} of a code length, not yet a prefix code. A Kraft inequality
-requires the set of minimal derivations to be prefix-free, which fails in general; making it hold
-requires a self-delimiting encoding of each derivation. We state the variant because it isolates
-exactly what the two conventions buy, and because it shows that the conventions are a codebook
-choice rather than a property of the structures.
+$|X|_{\log}$ is the right \emph{form} of a code length, not yet a code. A prefix code with lengths
+$\lceil\log_2 m\rceil$ for all $m\ge1$ does not exist --- the Kraft sum diverges --- so a
+self-delimiting encoding of each run is needed before any Kraft-type statement can be made. We keep
+the variant because it isolates what the two conventions buy: a codebook choice, not a property of
+the structures.
 \end{remark}
 
 \section{Relation to the literature}\label{sec:lit}
 
 \textbf{Mostowski's collapsing lemma and Aczel's accessible pointed graphs.} A well-founded
-extensional graph corresponds to a unique (hereditarily finite) set. Theorem~\ref{thm:char} has the
+extensional graph corresponds to a unique transitive set \cite{mostowski,hrbacek}, and dropping
+well-foundedness gives Aczel's anti-foundation axiom \cite{aczel}. Theorem~\ref{thm:char} has the
 same shape, but the class here is \emph{not} the class of hereditarily finite sets, because
-extensionality fails: two distinct terms may have exactly the same $\triangleleft$-members and
-different internals --- e.g.\ $\{0,1\}$ recursed along a difference edge versus along a link edge. So
-Theorem~\ref{thm:char} is a variant with an extra pairing constraint (difference edges form a perfect
-matching on the terms with empty $\iot$) and subgraph-valued internals; it cannot be derived from the
-collapsing lemma.
+extensionality fails already at the first distinction: $D_1$ produces two terms with no members at
+all, and they are distinct. Two terms may also have the same $\triangleleft$-members and different
+internals --- $\{0,1\}$ recursed along a difference edge versus along a link edge. So
+Theorem~\ref{thm:char} is a variant with an extra pairing constraint (a perfect matching on the terms
+without internals) and subgraph-valued internals; the collapsing lemma cannot be applied to the
+membership relation as it stands.
 
-\textbf{Hyperedge-replacement grammars.} Membership is decidable for HR languages, in general
-NP-complete. Here the rules are far more restricted (only-add, no replacement), which is why the
-decision procedure is linear rather than exponential.
+\textbf{Hyperedge-replacement grammars.} Membership for HR languages is decidable; the exact
+complexity depends on the formulation. For a fixed grammar it is polynomial, and in general
+NP-complete when attachment nodes may not repeat, EXPTIME-complete when they may and the grammar is
+part of the input \cite{pshenitsyn}. Here the rules are far more restricted --- only-add, no
+replacement, no nonterminals --- which is why the decision procedure is linear rather than
+exponential, and why the comparison is with monotone rewriting rather than with HR
+\cite{habel,drewes}.
 
 \textbf{Monotone rewriting.} The general principle behind R1 is: if no operation decreases the number
-of elements, every derivation is bounded in length by the size of its result, so reachability is
-decidable by bounded search. \textsf{DLR} is an instance in which the bound is met exactly and the
-decision procedure collapses to three local checks.
+of elements, and no operation leaves the network unchanged, every derivation is bounded in length by
+the size of its result, so reachability is decidable by bounded search. \textsf{DLR} is an instance in
+which the bound is met exactly and the decision procedure collapses to three passes. Commutation of
+independent rewrites is the classical parallelism theorem of the algebraic approach
+\cite{ehrig91}; what is specific here is the shape of the obstruction, a symmetric closure condition
+on two recursions.
 
 \textbf{Non-well-founded variants.} Dropping the proviso $t\notin\cl(S)$ makes cyclic networks
 constructible, but the characterization of Theorem~\ref{thm:char} then fails in both directions:
@@ -325,19 +377,19 @@ necessary and sufficient conditions, checked in linear time. The reason is struc
 self-reference is fatal only when it sits inside a \emph{provability} predicate, and a provability
 predicate is an unbounded search over proofs. \textsf{DLR} has no provability predicate. Its only way
 of expressing self-reference is to recurse a subnetwork that contains the term being folded, and the
-proviso $t\notin\cl(S)$ forbids exactly that. Dropping the proviso (Section~\ref{sec:lit}, last paragraph)
-adds cyclic structures but not undecidability: the operations still only
-add, so derivations remain bounded by their results.
+proviso $t\notin\cl(S)$ forbids exactly that. Dropping the proviso (Section~\ref{sec:lit}, last
+paragraph) adds cyclic structures but not undecidability: the operations still only add, so
+derivations remain bounded by their results.
 
 \paragraph{The threshold is deletion, not self-reference.} If no operation decreases the number of
-elements, each step adds at most one term, one edge or one internal, so the length of a derivation is
-bounded by the size of its endpoint and reachability is decided by bounded search. To leave that
-regime one must let a derivation be longer than its result, which means deletion, merging, or
-negation. Add deletion and R1 fails in both directions: networks violating (a) become reachable, and
-the system becomes a general graph rewriting system, whose reachability problem is undecidable by
-reduction from halting. Decidability here is not an accident of the presentation; it is bought by
-three restrictions --- only-add, pairing, well-foundedness --- each of which can be priced
-separately.
+elements and none is vacuous, each step adds at most one term, one edge or one internal, so the length
+of a derivation is bounded by the size of its endpoint and reachability is decided by bounded search.
+To leave that regime one must let a derivation be longer than its result, which means deletion,
+merging, or negation. General graph rewriting, which has deletion, has an undecidable reachability
+problem, and the standard route is a reduction from halting \cite{post}. That is a route, not a
+theorem about every extension: adding one particular deletion rule need not give the full power. What
+can be said without qualification is the contrapositive of the bound above --- decidability here is
+bought by three restrictions, only-add, pairing, well-foundedness, and each can be priced separately.
 
 \begin{center}
 \small
@@ -347,7 +399,7 @@ system & membership / reachability & relation to \textsf{DLR} \\
 \midrule
 \textsf{DLR} & linear (R1) & --- \\
 monotone rewriting & decidable, by bounded search & \textsf{DLR} is an instance; the bound is attained \\
-hyperedge replacement & decidable, NP-complete in general & rules far more restricted here \\
+hyperedge replacement & decidable; polynomial for a fixed grammar, NP- or EXPTIME-complete in general & rules far more restricted here \\
 general graph rewriting & undecidable & what one gets by adding deletion \\
 G\"odel / Turing boundary & unprovable / undecidable & strictly outside; unreachable from here \\
 \bottomrule
@@ -367,46 +419,61 @@ semantic representation such as AMR or UD adds a label to each edge. Strip the l
 question ``is this structure constructible?'' becomes decidable, which turns a notion of sayability
 into a decision problem. We do not develop that here; it is the natural next use of R1.
 
-\section{What is machine-checked}
+\section{What is machine-checked}\label{sec:machine}
 
 The repository accompanying this note contains an executable reference implementation and a driver
-that tests each result.
+that tests each result. The driver searches for counterexamples inside explicit bounds; it is not a
+proof, and the proofs are in Sections 2--5.
 
 \begin{center}
-\begin{tabular}{@{}p{0.22\textwidth}p{0.44\textwidth}p{0.24\textwidth}@{}}
+\small
+\begin{tabular}{@{}p{0.18\textwidth}p{0.46\textwidth}p{0.26\textwidth}@{}}
 \toprule
 result & how it is checked & scope \\
 \midrule
-R1 necessity & every reachable network is tested against (a)(b)(c) & 10{,}434 isomorphism classes \\
-R1 sufficiency & the construction is run on reachable networks and on 353 randomly generated
-networks satisfying (a)(b)(c); results compared up to isomorphism & 1{,}853 networks, 0 failures \\
+R1 necessity & every reachable network tested against (a)(b)(c) & 10{,}434 classes \\
+R1 sufficiency & construction run on reachable networks and on 353 random networks satisfying
+(a)(b)(c); compared up to isomorphism & 1{,}853 networks, 0 failures \\
 R2 & all applicable pairs at sampled states, both orders, compared by canonical form
-& 129{,}335 pairs, incl.\ 20{,}189 pairs of two recursions \\
-R3 & the trimming construction applied to every derivation containing a target structure
-& 23{,}155 instances, 0 failures \\
-R4 & the closed form compared with the length of the construction & 1{,}109 networks, exact match \\
-isomorphism oracle & canonical form versus brute-force isomorphism & 1{,}500 pairs $+$ 1{,}500
-perturbations, 0 disagreements \\
+& 129{,}335 pairs; 20{,}189 of two recursions \\
+R4, constructible & closed form against the length of the construction
+& 1{,}109 networks, exact \\
+R4, general & closed form against the shortest derivation found by exhaustive search, over
+embeddable networks, non-constructible ones included & 220 networks, exact \\
+R3 & trimming applied to every derivation containing a target & 23{,}155 instances, 0 failures \\
+isomorphism oracle & canonical form against brute-force isomorphism & 3{,}000 cases, 0 disagreements \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The search bounds are $|V|\le 5$, $|\ED|\le 3$, $|\EL|\le 4$, at most three internals of at most two
-terms, derivation length $\le 6$. This is a search for counterexamples, not a proof; the proofs are
-in Sections 2--5.
+The search bounds for R1 and R2 are $|V|\le 5$, $|\ED|\le 3$, $|\EL|\le 4$, at most three internals
+of at most two terms, derivation length $\le 6$; for the general closed form the host is allowed two
+terms beyond the target and the search is run up to the predicted length minus one, so a cheaper
+witness would have been found.
 
 \section*{Acknowledgements}
 The system, its three operations and the two counting conventions are due to the author's
 \emph{Concept and Existence} (Appendix C). The present note isolates the mathematical core.
 
 \begin{thebibliography}{9}
-\bibitem{aczel} Aczel, P. (1988). \emph{Non-Well-Founded Sets}. Stanford: CSLI.
-\bibitem{mostowski} Mostowski, A. (1961). Formal system of analysis based on an infinitistic rule of
-proof. In \emph{Infinitistic Methods}, 141--166.
+\bibitem{aczel} Aczel, P. (1988). \emph{Non-Well-Founded Sets}. CSLI Lecture Notes 14. Stanford:
+CSLI Publications.
+\bibitem{mostowski} Mostowski, A. (1949). An undecidable arithmetical statement.
+\emph{Fundamenta Mathematicae} 36(1), 143--164. (Theorem 3 is the collapsing lemma.)
+\bibitem{hrbacek} Hrbacek, K. and Jech, T. (1999). \emph{Introduction to Set Theory}, 3rd ed.
+New York: Marcel Dekker. (Well-founded relations, pp.~251--255.)
+\bibitem{ehrig91} Ehrig, H., Habel, A., Kreowski, H.-J. and Parisi-Presicce, F. (1991). Parallelism
+and concurrency in high-level replacement systems. \emph{Mathematical Structures in Computer
+Science} 1(3), 361--404.
 \bibitem{habel} Habel, A. (1992). \emph{Hyperedge Replacement: Grammars and Languages}. Lecture Notes
 in Computer Science 643. Springer.
-\bibitem{drewes} Drewes, F. Hyperedge replacement graph grammars. In Rozenberg (ed.),
-\emph{Handbook of Graph Grammars and Computing by Graph Transformation}, Vol.~1, Chapter~2.
+\bibitem{drewes} Drewes, F., Habel, A. and Kreowski, H.-J. Hyperedge replacement graph grammars. In
+Rozenberg, G. (ed.), \emph{Handbook of Graph Grammars and Computing by Graph Transformation}, Vol.~1,
+Chapter~2. Singapore: World Scientific.
+\bibitem{pshenitsyn} Pshenitsyn, T. (2025). Complexity of the uniform membership problem for hyperedge
+replacement grammars. arXiv:2501.08082.
+\bibitem{elias} Elias, P. (1975). Universal codeword sets and representations of the integers.
+\emph{IEEE Transactions on Information Theory} 21(2), 194--203.
 \bibitem{post} Post, E. L. (1943). Formal reductions of the general combinatorial decision problem.
 \emph{American Journal of Mathematics} 65(2), 197--215.
 \end{thebibliography}

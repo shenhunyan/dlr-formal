@@ -2,9 +2,9 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24964382.svg)](https://doi.org/10.5281/zenodo.24964382)
 
-Four results, machine-checked by exhaustive search, about a three-operation generation system
-on finite networks. The three operations are **D**istinction (differentiate), **L**inking (link)
-and **R**ecursion (recurse); hence the name **DLR**.
+Four results, proved and tested against bounded exhaustive search, about a three-operation generation
+system on finite networks. The three operations are **D**istinction (differentiate), **L**inking
+(link) and **R**ecursion (recurse); hence the name **DLR**.
 
 > 本仓库把《概念与存在》附录 C 的生成系统整理成可独立检验的四条结果。
 > 代码层（`check/`）可执行、可复现；陈述层（`paper/`）是完整证明；
@@ -32,16 +32,17 @@ contain its own output.
 | # | Statement | Status |
 |---|---|---|
 | **R1** | A finite network is constructible **iff** (a) every term with empty `ι` is the endpoint of exactly one difference edge and every term with non-empty `ι` of none, (b) every internal subnetwork has at least one edge, (c) the relation `◁` is acyclic. Hence constructibility is decidable in linear time. | proof + exhaustive check |
-| **R2** | Any two applicable operations commute up to isomorphism, with two exceptions: the first differentiation `D₁` (usable once) and two recurse steps that block each other. The blocking condition is symmetric: applying `(S,t)` blocks `(S′,t′)` iff `t ∈ cl(S′)` and `t′ ∈ cl(S)`. Hence the endpoint of a derivation depends only on which operation instances were applied. | proof + exhaustive check |
-| **R3** | If a structure `X` embeds in `result(π)`, then there is `π′` with `X ↪ result(π′)`, `cost(π′) ≤ cost(π)` and `len(π′) ≤ 2|V_X| + |E_X| + Σ_x |ι_X(x)| + 1`. Hence the minimal cost `|X|` is computable, and the search in the decision procedure terminates. | proof + exhaustive check |
-| **R4** | Without the two counting conventions, `|X| = |E_D| + |E_L| + Σ_x |ι(x)|` — a closed form. With the conventions, `|X|` equals that number minus the savings from repeated D-steps on one axis and from repeated link-then-recurse blocks; in particular every successor chain costs 3 regardless of length. | proof + exhaustive check |
+| **R2** | Any two applicable operations commute up to isomorphism. The only possible conflict is a pair of recursions: applying `(S,t)` blocks `(S′,t′)` iff `t ∈ cl(S′)` and `t′ ∈ cl(S)`, a symmetric condition, so either both orders work or neither does. Hence the endpoint of a derivation depends only on which operation instances were applied. | proof + exhaustive check |
+| **R3** | Every embeddable `X` has a witness of exactly minimal length: `len(π) = |X|₀ ≤ |V_X| + |E_X| + Σ_x |ι_X(x)| + 1`. Hence `|X|₀` and `|X|` are computable by a bounded search. The witness is built, not obtained by deleting steps from an arbitrary derivation. | proof + exhaustive check |
+| **R4** | Closed form for every embeddable `X`: `|X|₀ = ⌈k/2⌉ + |E_L| + Σ_x |ι(x)|`, where `k` counts the terms of `X` with empty `ι`. For constructible `X`, `k = 2|E_D|`, so `|X|₀ = |E_D| + |E_L| + Σ_x |ι(x)|`. With the conventions, `|X|` is that number minus the savings from repeated D-steps on one axis and from repeated link-then-recurse blocks; in particular every successor chain costs 3 regardless of length. | proof + exhaustive check |
 
 Two structural remarks are proved along the way:
 
-- **The class is not the class of hereditarily finite sets.** Two distinct terms may have exactly
-  the same `◁`-members and different internals (`{0,1}` recursed along a difference edge vs. along a
-  link edge). So the characterization cannot be derived from Mostowski's collapsing lemma, which
-  requires extensionality.
+- **The class is not the class of hereditarily finite sets.** Extensionality already fails at the
+  first distinction: `D₁` produces two terms with no members at all, and they are distinct. Two terms
+  may also share their `◁`-members and differ in their internals (`{0,1}` recursed along a difference
+  edge vs. along a link edge). So the characterization cannot be read off from Mostowski's collapsing
+  lemma, which needs extensionality.
 - **The system has no universal term.** Networks are finite and "gathering infinitely many terms
   into one" is not an operation, so there is no term standing for "all terms". This is the formal
   counterpart of the fact that the claim "every proposition can be located" cannot itself be
@@ -51,13 +52,14 @@ Two structural remarks are proved along the way:
 
 ```
 paper/DLR.md            the four results, with proofs
-paper/main.tex          the typeset preprint (6 pp.), same content
+paper/main.tex          the typeset preprint (8 pp.), same content
 check/                  executable reference implementation (Python 3.11+, no dependencies)
   dlr.py                networks, subnetworks, cl, rank, the five operations, decision procedure
   isocanon.py           canonical form for isomorphism (colour refinement + individualisation)
   ops.py                operation instances, cost, construction A2, embedding
   search.py             breadth-first enumeration of reachable networks modulo isomorphism
   trim.py               the trimming construction behind R3
+  closed_form.py        checks the general closed form (R4) against exhaustive search
   check.py              per-result verification, prints a pass/fail log
   test_iso.py           self-test of the isomorphism oracle against brute force
 lean/                   statement-level skeleton (not yet compiled, see STATUS.md)
@@ -69,6 +71,7 @@ lean/                   statement-level skeleton (not yet compiled, see STATUS.m
 ```bash
 python check/check.py all 6      # 42 checks, ~70 s; writes nothing
 python check/test_iso.py         # 1500 isomorphic pairs + 1500 perturbations vs brute force
+python check/closed_form.py 220  # general closed form vs exhaustive search, ~4 min
 ```
 
 The checker enumerates all networks reachable within
