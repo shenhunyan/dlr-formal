@@ -8,7 +8,8 @@ abstract: >-
   construction cost computable, and a closed form for that cost. The class is not the class of
   hereditarily finite sets, since extensionality fails.
 authors:
-  - name: "Shen Hunyan"
+  - family-names: "Chen"
+    given-names: "Tingxuan"
 date-released: 2026-12-08
 version: "0.1.1"
 doi: "10.5281/zenodo.24964382"
