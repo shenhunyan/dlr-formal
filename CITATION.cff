@@ -10,6 +10,7 @@ abstract: >-
 authors:
   - family-names: "Chen"
     given-names: "Tingxuan"
+    orcid: "https://orcid.org/0009-0003-7012-6303"
 date-released: 2026-12-08
 version: "0.1.1"
 doi: "10.5281/zenodo.24964382"
