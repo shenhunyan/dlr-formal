@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this work, please cite it as below."
+message: "To cite this exact release, use the version DOI below. To cite the work across versions, use 10.5281/zenodo.24964382."
 title: "Constructibility and minimum derivation length in DLR networks"
 abstract: >-
   Four results on DLR (Distinction-Linking-Recursion), a three-operation generation system on
